@@ -91,3 +91,11 @@ install(TARGETS
     bench_cpu bench_memory bench_crypto bench_storage bench_thermal
     RUNTIME DESTINATION lib/openrvbench/modules
 )
+
+if(BUILD_TESTS)
+    add_subdirectory(tests)
+endif()
+
+if(BUILD_TESTS)
+    enable_testing()
+endif()
