@@ -86,12 +86,12 @@ def compare_terminal(records: List[Dict]):
     for bid in bench_ids:
         print(f"\n  [{bid.upper()}]")
         # Collect all metric names for this bench
-        metric_names = []
+        metric_names = {}
         for rec in records:
             b = rec["benches"].get(bid, {})
             for m in b.get("metrics", []):
                 if m["name"] not in metric_names and not isinstance(m.get("value"), bool):
-                    metric_names.append(m["name"])
+                    metric_names[m["name"]] = None
 
         # Header row
         row_hdr = f"    {'Metric':<32}"
