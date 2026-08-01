@@ -79,6 +79,8 @@ public:
 private:
     bool monitoring_active_ = false;
 
+    uint32_t cached_cpu_freq_max_mhz_ = 0;
+
     // Internal helpers
     std::optional<float> read_thermal_zone(int zone_id) const;
     std::optional<uint64_t> read_cpufreq(int cpu_id) const;

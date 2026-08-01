@@ -16,7 +16,16 @@ namespace fs = std::filesystem;
 namespace openrv {
 
 // ─────────────────────────────────────────────────────────────────────────────
-SystemMonitor::SystemMonitor() {}
+SystemMonitor::SystemMonitor() {
+    std::string max_str = read_file(
+        "/sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq");
+    if (!max_str.empty()) {
+        try {
+            cached_cpu_freq_max_mhz_ =
+                static_cast<uint32_t>(std::stoull(max_str) / 1000);
+        } catch (...) {}
+    }
+}
 
 // ─── File read helper ─────────────────────────────────────────────────────────
 std::string SystemMonitor::read_file(const std::string& path) const {
@@ -229,14 +238,7 @@ ThermalSnapshot SystemMonitor::read_thermal() const {
     snap.cpu_freq_mhz = static_cast<uint32_t>(cf.value_or(0));
 
     // Max freq
-    std::string max_str = read_file(
-        "/sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq");
-    if (!max_str.empty()) {
-        try {
-            snap.cpu_freq_max_mhz =
-                static_cast<uint32_t>(std::stoull(max_str) / 1000);
-        } catch (...) {}
-    }
+    snap.cpu_freq_max_mhz = cached_cpu_freq_max_mhz_;
 
     // Throttle detection: current < 90% of max
     snap.throttled = (snap.cpu_freq_max_mhz > 0) &&
