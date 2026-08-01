@@ -5,10 +5,10 @@
 # ─────────────────────────────────────────────────────────────────────────────
 """Generate HTML benchmark report from result data."""
 
+import html
 import json
 import pathlib
 import datetime
-from typing import Optional
 
 
 # ─── Score normalisation for radar chart ─────────────────────────────────────
@@ -36,10 +36,10 @@ def _fmt(v, precision=2):
 def _metric_rows(metrics: list) -> str:
     rows = []
     for m in metrics:
-        name = m.get("name", "").replace("_", " ").title()
-        val  = _fmt(m.get("value", ""))
-        unit = m.get("unit", "")
-        desc = m.get("desc", "")
+        name = html.escape(str(m.get("name", "")).replace("_", " ").title())
+        val  = html.escape(_fmt(m.get("value", "")))
+        unit = html.escape(str(m.get("unit", "")))
+        desc = html.escape(str(m.get("desc", "")))
         rows.append(
             f'<tr><td class="mn">{name}</td>'
             f'<td class="mv">{val}</td>'
@@ -53,12 +53,12 @@ def _bench_cards(bench_results: list) -> str:
     cards = []
     for r in bench_results:
         bid    = r.get("bench_id", "?")
-        bname  = r.get("bench_name", bid)
+        bname  = html.escape(str(r.get("bench_name", bid)))
         ok     = r.get("passed", False)
         score  = r.get("score", 0.0)
-        unit   = r.get("score_unit", "pts")
+        unit   = html.escape(str(r.get("score_unit", "pts")))
         dur    = r.get("duration_sec", 0.0)
-        err    = r.get("error", "")
+        err    = html.escape(str(r.get("error", "")))
         status_cls = "pass" if ok else "fail"
         status_txt = "PASS" if ok else "FAIL"
 
@@ -139,16 +139,16 @@ def generate_html_report(board_info: dict,
                           output_path: pathlib.Path):
     """Write a standalone HTML report to output_path."""
 
-    board_name    = board_info.get("board", "Unknown Board")
-    isa           = board_info.get("isa",   "unknown")
-    cores         = board_info.get("cores", "?")
-    ram           = board_info.get("ram_gb", "?")
-    kernel        = board_info.get("kernel", "?")
-    os_str        = board_info.get("os",    "?")
+    board_name    = html.escape(str(board_info.get("board", "Unknown Board")))
+    isa           = html.escape(str(board_info.get("isa",   "unknown")))
+    cores         = html.escape(str(board_info.get("cores", "?")))
+    ram           = html.escape(str(board_info.get("ram_gb", "?")))
+    kernel        = html.escape(str(board_info.get("kernel", "?")))
+    os_str        = html.escape(str(board_info.get("os",    "?")))
     has_rvv       = board_info.get("has_rvv", False)
     rvv_badge     = "✓ RVV" if has_rvv else "✗ No RVV"
     rvv_cls       = "badge-green" if has_rvv else "badge-yellow"
-    date_str      = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    date_str      = html.escape(datetime.datetime.now().strftime("%Y-%m-%d %H:%M"))
 
     total_score   = sum(r.get("score", 0) for r in bench_results if r.get("passed"))
     n_pass        = sum(1 for r in bench_results if r.get("passed"))
@@ -158,7 +158,7 @@ def generate_html_report(board_info: dict,
     radar_labels, radar_values = _radar_data(bench_results)
     bar_labels, bar_scores, bar_colors = _score_bar_data(bench_results)
 
-    html = f"""<!DOCTYPE html>
+    html_content = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -453,7 +453,7 @@ new Chart(document.getElementById('barChart'), {{
 
     output_path = pathlib.Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(html, encoding="utf-8")
+    output_path.write_text(html_content, encoding="utf-8")
     return output_path
 
 
