@@ -422,10 +422,12 @@ def cmd_compare(args):
 
     # Collect all bench IDs
     bench_ids = []
+    seen = set()
     for r in records:
         for b in r.get("benchmarks", []):
             bid = b.get("bench_id")
-            if bid and bid not in bench_ids:
+            if bid and bid not in seen:
+                seen.add(bid)
                 bench_ids.append(bid)
 
     # Print comparison table
