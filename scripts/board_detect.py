@@ -9,7 +9,6 @@ import os
 import pathlib
 import platform
 import re
-import subprocess
 import sys
 
 # ─── sysfs helpers ───────────────────────────────────────────────────────────
