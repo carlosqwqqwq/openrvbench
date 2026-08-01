@@ -5,6 +5,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 """Detect RISC-V board capabilities and print a system report."""
 
+import functools
 import os
 import pathlib
 import platform
@@ -20,6 +21,7 @@ def _read(path: str) -> str:
         return ""
 
 
+@functools.lru_cache(maxsize=None)
 def detect_rvv_from_hwcap() -> bool:
     """Try /proc/cpuinfo ISA string for 'v' extension."""
     try:
