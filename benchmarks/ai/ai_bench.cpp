@@ -20,6 +20,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <sstream>
+#include <unistd.h>
 
 #include "../../results/result_writer.h"
 #include "../../monitoring/system_monitor.h"
@@ -164,14 +165,28 @@ static OnnxResult run_onnx_bench(const std::string& model_path,
        << "print(json.dumps({'ips': " << n_runs << "/dt, "
        << "'lat_ms': dt/" << n_runs << "*1000}))\n";
 
-    // Write temp script
-    std::ofstream tmp("/tmp/openrv_onnx_bench.py");
-    tmp << py.str();
-    tmp.close();
+    // Write temp script securely
+    char tmp_filename[] = "/tmp/openrv_onnx_bench_XXXXXX";
+    int fd = mkstemp(tmp_filename);
+    if (fd == -1) {
+        r.error = "Failed to create secure temporary file";
+        return r;
+    }
 
-    FILE* pipe = popen("python3 /tmp/openrv_onnx_bench.py 2>/dev/null", "r");
+    FILE* fp = fdopen(fd, "w");
+    if (!fp) {
+        close(fd);
+        r.error = "Failed to open temporary file for writing";
+        return r;
+    }
+    fputs(py.str().c_str(), fp);
+    fclose(fp);
+
+    std::string cmd = "python3 " + std::string(tmp_filename) + " 2>/dev/null";
+    FILE* pipe = popen(cmd.c_str(), "r");
     if (!pipe) {
         r.error = "Failed to run ONNX bench script";
+        remove(tmp_filename);
         return r;
     }
 
@@ -179,7 +194,7 @@ static OnnxResult run_onnx_bench(const std::string& model_path,
     char buf[256];
     while (fgets(buf, sizeof(buf), pipe)) out += buf;
     pclose(pipe);
-    remove("/tmp/openrv_onnx_bench.py");
+    remove(tmp_filename);
 
     // Parse {"ips": X, "lat_ms": Y}
     auto extract = [&](const std::string& key) -> double {
