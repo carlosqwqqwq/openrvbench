@@ -8,7 +8,6 @@
 import json
 import pathlib
 import datetime
-from typing import Optional
 
 
 # ─── Score normalisation for radar chart ─────────────────────────────────────
