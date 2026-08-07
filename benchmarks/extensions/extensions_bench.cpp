@@ -273,7 +273,17 @@ static bool ext_present(const ISAInfo& isa, const std::string& name) {
     if (name == "Zfa")         return isa.has_Zfa;
     if (name == "Zawrs")       return isa.has_Zawrs;
     if (name == "Supm")        return isa.has_Supm;
-    return false;  // unknown extension — not covered by ISAInfo
+
+    // Fallback: for extensions not explicitly modeled in ISAInfo (e.g. Zvkng),
+    // check for an exact _ext_ token in the raw ISA string.
+    std::string isa_str = isa.raw_isa;
+    std::transform(isa_str.begin(), isa_str.end(), isa_str.begin(), ::tolower);
+    std::string ext = name;
+    std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+    if (isa_str.find("_" + ext + "_") != std::string::npos) return true;
+    if (isa_str.size() >= ext.size() + 1 &&
+        isa_str.substr(isa_str.size() - ext.size() - 1) == "_" + ext) return true;
+    return false;
 }
 
 static const std::vector<ProfileSpec> PROFILE_TABLE = {
