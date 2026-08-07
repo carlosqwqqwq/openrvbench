@@ -32,9 +32,9 @@
 #include <fstream>
 #include <algorithm>
 #include <chrono>
-#include <cmath>
 #include <cstring>
 #include <cstdint>
+#include <cctype>
 #include <cstdlib>
 #include <numeric>
 #include <functional>
