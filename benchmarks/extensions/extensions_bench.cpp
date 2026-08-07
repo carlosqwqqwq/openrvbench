@@ -89,6 +89,7 @@ struct ISAInfo {
     bool has_Zawrs       = false;
     bool has_Zvfhmin     = false, has_Zvbb   = false;
     bool has_Zvkt        = false, has_Supm   = false;
+    bool has_Zihpm       = false;
 };
 
 static ISAInfo detect_isa() {
@@ -195,6 +196,7 @@ static ISAInfo detect_isa() {
         info.has_Zvbb        = has_zext("zvbb");
         info.has_Zvkt        = has_zext("zvkt");
         info.has_Supm        = has_zext("supm");
+        info.has_Zihpm       = has_zext("zihpm");
 
         break;  // only need first CPU entry
     }
@@ -247,7 +249,7 @@ static bool ext_present(const ISAInfo& isa, const std::string& name) {
     if (name == "B")           return isa.has_B;
     if (name == "Zicsr")       return isa.has_Zicsr;
     if (name == "Zicntr")      return isa.has_Zicntr;
-    if (name == "Zihpm")       return isa.has_Zicntr;  // implied by Zicntr
+    if (name == "Zihpm")       return isa.has_Zihpm;
     if (name == "Ziccif")      return isa.has_Ziccif;
     if (name == "Ziccrse")     return isa.has_Ziccrse;
     if (name == "Ziccamoa")    return isa.has_Ziccamoa;
@@ -339,7 +341,8 @@ static std::string join_strings(const std::vector<std::string>& v,
 static void add_compliance_metrics(BenchResult& result,
                                    const ComplianceResult& c) {
     std::string prefix = "compliance_" + c.profile;
-    std::transform(prefix.begin(), prefix.end(), prefix.begin(), ::tolower);
+    std::transform(prefix.begin(), prefix.end(), prefix.begin(),
+                   [](unsigned char ch) { return (char)std::tolower(ch); });
 
     result.metrics.push_back({
         prefix + "_pass",
@@ -1060,6 +1063,7 @@ int main(int argc, char* argv[]) {
         {"Zawrs",isa.has_Zawrs},
         {"Zvfhmin",isa.has_Zvfhmin},{"Zvbb",isa.has_Zvbb},
         {"Zvkt",isa.has_Zvkt},{"Supm",isa.has_Supm},
+        {"Zihpm",isa.has_Zihpm},
     };
     for (auto& f : flags) {
         result.metrics.push_back({"detected_" + std::string(f.name),

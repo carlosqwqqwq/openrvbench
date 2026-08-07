@@ -571,7 +571,8 @@ def _compliance_profiles(result: dict) -> dict:
         suffix = "_".join(parts[2:])
         entry  = profiles.setdefault(prof, {})
         if suffix == "pass":
-            entry["passed"] = bool(m.get("value"))
+            # result_writer.h emits JSON booleans — accept only real True
+            entry["passed"] = m.get("value") is True
         elif suffix == "missing":
             entry["missing"] = [e for e in str(m.get("value", "")).split(",")
                                 if e]
