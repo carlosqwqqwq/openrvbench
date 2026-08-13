@@ -26,15 +26,15 @@ cryptography, storage, networking, and thermal behaviour.
 
 ### Option A — One-liner (recommended)
 ```bash
-curl -fsSL https://raw.githubusercontent.com/YOUR_USERNAME/openrvbench/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/nj2216/openrvbench/main/scripts/install.sh | bash
 ```
 
 ### Option B — Download release tarball manually
 ```bash
 # Latest release page:
-# https://github.com/YOUR_USERNAME/openrvbench/releases/latest
+# https://github.com/nj2216/openrvbench/releases/latest
 
-wget https://github.com/YOUR_USERNAME/openrvbench/releases/latest/download/openrvbench-1.0.0-rv64gc-linux.tar.gz
+wget https://github.com/nj2216/openrvbench/releases/latest/download/openrvbench-1.0.0-rv64gc-linux.tar.gz
 tar -xzf openrvbench-1.0.0-rv64gc-linux.tar.gz
 cd openrvbench-1.0.0-rv64gc-linux
 sudo cp bin/openrvbench /usr/local/bin/
@@ -44,7 +44,7 @@ sudo cp lib/openrvbench/modules/bench_* /usr/local/lib/openrvbench/modules/
 
 ### Option C — Build from source
 ```bash
-git clone https://github.com/YOUR_USERNAME/openrvbench.git
+git clone https://github.com/nj2216/openrvbench.git
 cd openrvbench
 ./scripts/build.sh
 ```
@@ -55,7 +55,7 @@ cd openrvbench
 
 ```bash
 # 1. Clone
-git clone https://github.com/your-org/openrvbench.git
+git clone https://github.com/nj2216/openrvbench.git
 cd openrvbench
 
 # 2. Build (auto-detects RVV support)
